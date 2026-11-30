@@ -73,10 +73,14 @@ details{border-top:1px solid var(--bd);padding:12px 0}details:first-of-type{bord
 .empty{text-align:center;color:var(--mu);padding:26px 10px;font-size:14px;line-height:1.7}
 .empty svg{margin:0 auto 10px;opacity:.5}
 .seg{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:16px;margin-top:12px}.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 4px;border-radius:12px;background:none;color:var(--mu);font-weight:700;font-size:13px}.seg button.on{background:var(--card);color:var(--pr);box-shadow:0 4px 12px rgba(50,50,110,.14)}
+textarea{width:100%;font:inherit;padding:12px;border-radius:14px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);margin-bottom:12px;direction:ltr;height:150px;outline:0}
+.ro #app .btn,.ro .fab,.ro nav .sc,.ro .ib.p,.ro .ib.d{display:none!important}
+.roB{display:flex;align-items:center;gap:8px;background:rgba(245,159,0,.14);color:var(--wa);border-radius:16px;padding:11px 14px;margin-bottom:14px;font-weight:700;font-size:13px}
+.sd{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;border:2px solid #7b5bff}.sd.off{display:none}.sd.ok{background:#2bd4a4}.sd.wait{background:#f59f00}.sd.err{background:#ff5d7a}
 </style>
 </head>
 <body>
-<div class="top"><button class="bk" id="bk" onclick="go('dists')"></button><h1 id="tt">نظام الجرد</h1><p id="st"></p></div>
+<div class="top"><button class="bk" id="bk" onclick="go('dists')"></button><button class="bk" id="cfgb" onclick="cfgSheet()" style="display:grid"></button><h1 id="tt">نظام الجرد</h1><p id="st"></p></div>
 <div class="wrap" id="app"></div>
 <div id="fabw"></div>
 <nav id="nav"></nav>
@@ -85,11 +89,17 @@ details{border-top:1px solid var(--bd);padding:12px 0}details:first-of-type{bord
 <div id="scn"></div>
 <script>
 const $=s=>document.querySelector(s);
-const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 9v6M11 9v6M15 9v6M17.5 9v6"/>',truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',chart:'<path d="M5 20v-6M12 20V5M19 20v-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="m9 6 6 6-6 6"/>',chev:'<path d="m15 6-6 6 6 6"/>',up:'<path d="M7 17 17 7M8 7h9v9"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>',bar:'<path d="M4 5v14M8 5v14M13 5v14M17 5v14M20 5v14"/>',fac:'<path d="M3 21V10l6 4v-4l6 4V5h3v16z"/><path d="M3 21h18"/>'};
+const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 9v6M11 9v6M15 9v6M17.5 9v6"/>',truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',chart:'<path d="M5 20v-6M12 20V5M19 20v-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="m9 6 6 6-6 6"/>',chev:'<path d="m15 6-6 6 6 6"/>',up:'<path d="M7 17 17 7M8 7h9v9"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>',bar:'<path d="M4 5v14M8 5v14M13 5v14M17 5v14M20 5v14"/>',fac:'<path d="M3 21V10l6 4v-4l6 4V5h3v16z"/><path d="M3 21h18"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
 const ic=(n,s=20,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 let S;try{S=JSON.parse(localStorage.getItem('inv1'))}catch(e){}
 S=S||{p:[],d:[],m:[]};S.r=S.r||[];S.rm=S.rm||[];
-const save=()=>{try{localStorage.setItem('inv1',JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز')}};
+const lsave=()=>{try{localStorage.setItem('inv1',JSON.stringify(S))}catch(e){}};
+const save=()=>{S.u=Date.now();try{localStorage.setItem('inv1',JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز')}if(typeof qpush==='function')qpush()};
+const OWN='ffrrx-2000',REPO='inventory-system1',API='https://api.github.com/repos/'+OWN+'/'+REPO+'/contents/data.json';
+const HOSTED=/github\.io$/.test(location.hostname);
+let TOK='';if(HOSTED){try{TOK=localStorage.getItem('inv_tok')||''}catch(e){}}
+const RO=HOSTED&&!TOK;
+document.body.classList.toggle('ro',RO);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -102,7 +112,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 function go(v,d){view=v;curD=d||null;render();scrollTo(0,0)}
 const sum=(l,t)=>l.filter(m=>m.type===t).reduce((a,m)=>a+m.q,0);
 const outst=(did,date,pid)=>{const l=S.m.filter(m=>m.d===did&&m.date===date&&m.p===pid);return sum(l,'out')-sum(l,'ret')};
-function openSheet(h){closeSheet();const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeSheet()};o.innerHTML='<div class="sh">'+h+'</div>';document.body.appendChild(o)}
+function openSheet(h,ok){if(RO&&!ok)return;closeSheet();const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeSheet()};o.innerHTML='<div class="sh">'+h+'</div>';document.body.appendChild(o)}
 function closeSheet(){const o=$('#ov');if(o)o.remove()}
 function ask(msg,act){openSheet(`<h2>تأكيد الحذف</h2><p style="color:var(--mu);line-height:1.7;margin:0 0 16px">${msg}</p><div class="btns"><button class="btn sec" onclick="closeSheet()">إلغاء</button><button class="btn dng" onclick="${act};closeSheet()">${ic('trash',18)}حذف</button></div>`)}
 /* ===== scanner ===== */
@@ -193,6 +203,7 @@ function saveRaw(){
 }
 function rawSheet(id){
  const r=R(id);
+ if(RO){openSheet(`<h2>${esc(r.name)}</h2><div style="display:flex;gap:8px;margin:-6px 0 14px"><span class="tag ${r.qty==null?'mu':'ok'}">${r.qty==null?'الكمية غير محددة':'المتوفر '+num(r.qty)+' '+esc(r.unit)}</span></div>${rawLog(id)}`,true);return}
  openSheet(`<h2>${esc(r.name)}</h2><div style="display:flex;gap:8px;margin:-6px 0 14px;flex-wrap:wrap"><span class="tag ${r.qty==null?'mu':'ok'}">${r.qty==null?'الكمية غير محددة':'المتوفر '+num(r.qty)+' '+esc(r.unit)}</span></div><label>الكمية (${esc(r.unit)})</label><input id="ra" type="number" inputmode="decimal" placeholder="مثال: 25"><div class="btns" style="margin-top:0"><button class="btn ret" onclick="rawMove('${id}','in')">${ic('plus',20,2.4)}استلام</button><button class="btn take" onclick="rawMove('${id}','use')">${ic('up',20)}صرف</button></div>${rawLog(id)}<div class="btns"><button class="btn sec" onclick="editRaw('${id}')">${ic('edit',18)}تعديل المادة</button><button class="ib d" style="width:54px;height:auto" onclick="ask('سيتم حذف «${esc(r.name)}» وحركاته نهائيا.','delRaw(\\'${id}\\')')">${ic('trash',20)}</button></div>`)
 }
 function rawQty(id){
@@ -234,7 +245,7 @@ function chrome(){
  $('#nav').innerHTML=t.map(([k,i,n])=>k==='scan'?`<button class="sc" onclick="scanMain()">${ic('scan',28,2)}</button>`:`<button class="${view===k||(view==='dist'&&k==='dists')?'on':''}" onclick="go('${k}')">${ic(i,22)}${n}</button>`).join('');
  const fab={prods:['addProd()','إضافة منتج'],dists:['addDist()','إضافة موزع'],raw:['addRaw()','إضافة مادة']}[view];
  $('#fabw').innerHTML=fab?`<button class="fab" onclick="${fab[0]}">${ic('plus',22,2.4)}${fab[1]}</button>`:'';
- const b=$('#bk');b.style.display=view==='dist'?'grid':'none';b.innerHTML=ic('back',20,2.2)
+ const b=$('#bk');b.style.display=view==='dist'?'grid':'none';b.innerHTML=ic('back',20,2.2);$('#cfgb').style.display=view==='dist'?'none':'grid'
 }
 const empty=(i,t)=>`<div class="empty">${ic(i,44,1.5)}${t}</div>`;
 function vHome(){
@@ -274,7 +285,7 @@ function vReport(){
 }
 function render(){
  const v={home:vHome,prods:vProds,dists:vDists,dist:vDist,raw:vRaw,report:vReport2}[view]||vHome;
- $('#app').innerHTML=v();chrome()
+ $('#app').innerHTML=(RO?`<div class="roB">${ic('eye',18)}وضع المشاهدة فقط${S.u?' · آخر تحديث '+new Date(S.u).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</div>`:'')+v();chrome()
 }
 /* ===== daily rollover & history ===== */
 let followToday=true;
@@ -356,6 +367,106 @@ function rawLog(id){
  const td=all.filter(m=>m.date===t),mm=all.filter(m=>m.date.startsWith(mo));
  return `<div class="tri" style="grid-template-columns:1fr 1fr"><div><b style="color:var(--wa)">${num(sum(mm,'use'))}</b><span>صرف الشهر (${esc(r.unit)})</span></div><div><b style="color:var(--pr)">${num(sum(all,'use'))}</b><span>الصرف الكلي (${esc(r.unit)})</span></div></div>`+`<h3 style="margin:18px 2px 6px">${ic('cal',18)}سجل ${esc(r.name)}</h3>`+(x.length?x.map(m=>`<div class="row"><div class="g"><div class="n">${dayLabel(m.date)}</div><div class="s">${new Date(m.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div></div><span class="tag ${m.type==='in'?'ok':'wa'}">${m.type==='in'?'استلام':'صرف'} ${num(m.q)} ${esc(r.unit)}</span><button class="ib p" onclick="editRM('${m.id}')">${ic('edit',17)}</button><button class="ib d" onclick="undoRaw('${m.id}')">${ic('trash',17)}</button></div>`).join(''):`<div class="empty" style="padding:14px">لا توجد حركات لهذه المادة بعد</div>`)
 }
+/* ===== GitHub sync ===== */
+let sha=null,ready=false,pushT=null,pushing=false,pushAgain=false,syncSt=TOK?'wait':'off';
+$('#cfgb').innerHTML=ic(RO?'eye':'gear',20)+'<span id="sd" class="sd off"></span>';
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+const hdr=()=>{const h={Accept:'application/vnd.github+json'};if(TOK){h.Authorization='Bearer '+TOK;h['X-GitHub-Api-Version']='2022-11-28'}return h};
+const hasData=()=>S.p.length||S.d.length||S.m.length||S.r.length||S.rm.length;
+function setSt(x){syncSt=TOK?x:'off';const e=$('#sd');if(e)e.className='sd '+syncSt}
+async function pull(){
+ const r=await fetch(API+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+ if(r.status===404)return null;
+ if(!r.ok)throw new Error(r.status);
+ const j=await r.json();sha=j.sha;return JSON.parse(b64d(j.content))
+}
+function applyRemote(d){S={p:d.p||[],d:d.d||[],m:d.m||[],r:d.r||[],rm:d.rm||[],u:d.u||0};lsave();render()}
+async function push(retry){
+ if(pushing){pushAgain=true;return}
+ pushing=true;
+ try{
+  if(!S.u)S.u=Date.now();
+  const body={message:'update '+new Date().toISOString(),content:b64e(JSON.stringify(S))};
+  if(sha)body.sha=sha;
+  const r=await fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)});
+  if(r.status===409||r.status===422){
+   if(retry)throw new Error(r.status);
+   const rr=await fetch(API+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});sha=rr.ok?(await rr.json()).sha:null;
+   pushing=false;return await push(true)
+  }
+  if(!r.ok)throw new Error(r.status);
+  sha=(await r.json()).content.sha;setSt('ok')
+ }catch(e){setSt('err');toast('تعذرت المزامنة مع جيت هاب')}
+ finally{pushing=false;if(pushAgain){pushAgain=false;qpush()}}
+}
+function qpush(){
+ if(!TOK||!ready)return;
+ setSt('wait');clearTimeout(pushT);
+ pushT=setTimeout(()=>{pushT=null;push()},1500)
+}
+async function syncInit(){
+ if(!HOSTED)return;
+ try{
+  setSt('wait');
+  const d=await pull();
+  if(RO){if(d)applyRemote(d);else toast('لم يتم نشر البيانات بعد');return}
+  const lu=S.u||0;
+  if(d&&(d.u||0)>lu)applyRemote(d);
+  else if(!d&&!hasData()){}
+  else if(!d||lu>(d.u||0))await push();
+  ready=true;setSt('ok')
+ }catch(e){setSt('err');toast('تعذر الاتصال بجيت هاب')}
+}
+async function refresh(force){
+ if(!HOSTED||(!RO&&!ready))return;
+ if(!force&&($('#ov')||pushing||pushT))return;
+ try{const d=await pull();if(d&&(d.u||0)>(S.u||0))applyRemote(d);else if(force)toast('البيانات محدثة');if(force)closeSheet()}
+ catch(e){if(force)toast('تعذر الاتصال')}
+}
+async function manualSync(){
+ try{const d=await pull();if(d&&(d.u||0)>(S.u||0))applyRemote(d);else await push();closeSheet();toast('تمت المزامنة')}
+ catch(e){setSt('err');toast('تعذر الاتصال')}
+}
+function cfgSheet(){
+ const P_='style="color:var(--mu);line-height:1.8;margin:-6px 0 14px"';
+ let h='<h2>الإعدادات والمزامنة</h2>';
+ if(HOSTED&&RO)h+=`<p ${P_}>أنت في وضع المشاهدة فقط، ولا يمكنك الإضافة أو التعديل.</p><button class="btn sec" onclick="refresh(true)">${ic('undo',18)}تحديث البيانات الآن</button><div class="btns"><button class="btn" onclick="tokSheet()">${ic('user',18)}دخول المالك</button></div>`;
+ else if(HOSTED)h+=`<p ${P_}>الحالة: ${{ok:'متزامن مع جيت هاب',wait:'جارٍ المزامنة...',err:'تعذرت المزامنة',off:''}[syncSt]}</p><button class="btn" onclick="manualSync()">${ic('undo',18)}مزامنة الآن</button><div class="btns"><button class="btn sec" onclick="exSheet()">تصدير</button><button class="btn sec" onclick="imSheet()">استيراد</button></div><div class="btns"><button class="btn dng" onclick="logout()">${ic('x',18)}تسجيل خروج</button></div>`;
+ else h+=`<p ${P_}>هذه النسخة تحفظ على هذا الجهاز فقط. يمكنك تصدير بياناتك ونقلها إلى رابط جيت هاب.</p><div class="btns" style="margin-top:0"><button class="btn sec" onclick="exSheet()">تصدير</button><button class="btn sec" onclick="imSheet()">استيراد</button></div>`;
+ openSheet(h,true)
+}
+function tokSheet(){
+ openSheet(`<h2>دخول المالك</h2><p style="color:var(--mu);line-height:1.8;margin:-6px 0 14px">ألصق المفتاح (يبدأ بـ github_pat_) مرة واحدة. يُحفظ على هذا الجهاز فقط ولا يراه أي شخص آخر.</p><label>المفتاح</label><input id="tk" type="password" placeholder="github_pat_..." style="direction:ltr"><button class="btn" onclick="saveTok()">${ic('check',20,2.4)}دخول</button>`,true)
+}
+async function saveTok(){
+ const t=$('#tk').value.trim();if(!t)return toast('الصق المفتاح');
+ try{const r=await fetch('https://api.github.com/repos/'+OWN+'/'+REPO,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});if(!r.ok)return toast('المفتاح غير صحيح')}
+ catch(e){return toast('تعذر الاتصال بجيت هاب')}
+ try{localStorage.setItem('inv_tok',t)}catch(e){return toast('تعذر الحفظ على الجهاز')}
+ location.reload()
+}
+function logout(){try{localStorage.removeItem('inv_tok')}catch(e){}location.reload()}
+function exSheet(){
+ openSheet(`<h2>تصدير البيانات</h2><p style="color:var(--mu);line-height:1.8;margin:-6px 0 12px">انسخ النص كاملا واحتفظ به، أو الصقه في خانة الاستيراد في الرابط الآخر.</p><textarea id="ex" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn" onclick="copyEx()">${ic('check',20,2.4)}نسخ</button>`,true)
+}
+function copyEx(){
+ const t=$('#ex');t.select();t.setSelectionRange(0,t.value.length);
+ if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>toast('تم النسخ'),()=>toast('حدد النص وانسخه يدويا'));
+ else{let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?'تم النسخ':'حدد النص وانسخه يدويا')}
+}
+function imSheet(){
+ openSheet(`<h2>استيراد البيانات</h2><p style="color:var(--mu);line-height:1.8;margin:-6px 0 12px">الصق نص التصدير هنا. تنبيه: سيستبدل كل البيانات الحالية.</p><textarea id="im" placeholder="الصق هنا"></textarea><button class="btn" onclick="doImport()">${ic('check',20,2.4)}استيراد</button>`,true)
+}
+function doImport(){
+ let d;try{d=JSON.parse($('#im').value.trim())}catch(e){return toast('النص غير صحيح')}
+ if(!d||!Array.isArray(d.p)||!Array.isArray(d.d)||!Array.isArray(d.m))return toast('هذه ليست نسخة بيانات صحيحة');
+ S={p:d.p,d:d.d,m:d.m,r:d.r||[],rm:d.rm||[]};
+ if(TOK)ready=true;
+ save();closeSheet();toast('تم الاستيراد');render()
+}
+syncInit();setInterval(refresh,120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 render();
 </script>
 </body>
